@@ -1,0 +1,2803 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIP Estate - لوحة التحكم</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ===== CSS العام ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(-45deg, #ffffff, #f8f9fa, #e9ecef, #dee2e6);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #333;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* ===== شريط التنقل العلوي ===== */
+        .navbar {
+            background: linear-gradient(135deg, #1976d2, #0d47a1);
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(25, 118, 210, 0.2);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .logo {
+            font-size: 28px;
+            font-weight: 900;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo-icon {
+            background: rgba(255, 255, 255, 0.2);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #1976d2;
+            font-size: 18px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .user-details {
+            text-align: right;
+        }
+        
+        .user-name {
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        .user-level {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 3px;
+        }
+        
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        /* ===== القوائم الأفقية في الأسفل ===== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1px;
+            box-shadow: 0 -5px 25px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            border-top: 1px solid #e9ecef;
+            padding: 5px 0;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 12px 5px;
+            text-decoration: none;
+            color: #6c757d;
+            transition: all 0.3s ease;
+            border-top: 3px solid transparent;
+        }
+        
+        .nav-item:hover {
+            color: #1976d2;
+            background: #f8f9fa;
+        }
+        
+        .nav-item.active {
+            color: #1976d2;
+            border-top-color: #1976d2;
+            background: linear-gradient(to top, rgba(25, 118, 210, 0.05), transparent);
+        }
+        
+        .nav-icon {
+            font-size: 22px;
+            margin-bottom: 5px;
+        }
+        
+        .nav-label {
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        /* ===== المحتوى الرئيسي ===== */
+        .main-content {
+            padding: 25px;
+            padding-bottom: 100px;
+            min-height: calc(100vh - 70px);
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        /* ===== إخفاء جميع الأقسام ما عدا الأول ===== */
+        .content-section {
+            display: none;
+        }
+        
+        .content-section.active {
+            display: block;
+            animation: fadeInUp 0.5s ease;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* ===== موجز الموقع ===== */
+        .site-summary {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin: 25px 0;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9ecef;
+        }
+        
+        .summary-title {
+            font-size: 20px;
+            color: #1976d2;
+            font-weight: 800;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .summary-content {
+            color: #6c757d;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+        
+        /* ===== شبكة العروض الاستثمارية ===== */
+        .plans-section {
+            margin: 30px 0 40px;
+        }
+        
+        .section-title {
+            font-size: 22px;
+            color: #1976d2;
+            font-weight: 800;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .plans-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .plan-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid #e9ecef;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .plan-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border-color: #1976d2;
+        }
+        
+        .plan-header {
+            background: linear-gradient(135deg, #1976d2, #0d47a1);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .plan-name {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .plan-price {
+            font-size: 32px;
+            font-weight: 900;
+            margin: 10px 0;
+        }
+        
+        .plan-price span {
+            font-size: 16px;
+            font-weight: 400;
+        }
+        
+        .plan-body {
+            padding: 25px;
+        }
+        
+        .plan-feature {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #f8f9fa;
+        }
+        
+        .plan-feature:last-child {
+            border-bottom: none;
+        }
+        
+        .feature-label {
+            color: #6c757d;
+            font-size: 14px;
+        }
+        
+        .feature-value {
+            color: #333;
+            font-weight: 600;
+            font-size: 15px;
+        }
+        
+        .invest-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #1976d2, #0d47a1);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            font-size: 16px;
+        }
+        
+        .invest-btn:hover {
+            background: linear-gradient(135deg, #0d47a1, #1976d2);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(25, 118, 210, 0.2);
+        }
+        
+        .plan-status {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 10px;
+            margin-top: 10px;
+            text-align: center;
+            font-weight: 600;
+            color: #6c757d;
+        }
+        
+        .plan-status.active {
+            background: #4caf50;
+            color: white;
+        }
+        
+        .plan-status.expired {
+            background: #f44336;
+            color: white;
+        }
+        
+        .plan-timer {
+            font-size: 14px;
+            margin-top: 5px;
+            color: #1976d2;
+            font-weight: 700;
+        }
+        
+        /* ===== عرض تفاصيل الخطة ===== */
+        .plan-detail-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .plan-detail-modal {
+            background: white;
+            border-radius: 25px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            animation: modalAppear 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        @keyframes modalAppear {
+            from {
+                transform: scale(0.8) translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .plan-detail-header {
+            background: linear-gradient(135deg, #1976d2, #0d47a1);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .close-plan-detail {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .plan-detail-body {
+            padding: 30px;
+        }
+        
+        .detail-features {
+            margin-bottom: 30px;
+        }
+        
+        .detail-feature {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .activate-btn {
+            flex: 1;
+            padding: 15px;
+            background: linear-gradient(135deg, #4caf50, #2e7d32);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        
+        .activate-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+        
+        .cancel-btn {
+            flex: 1;
+            padding: 15px;
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        
+        /* ===== عجلة الحظ - 6 فقرات ===== */
+        .wheel-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin: 40px 0;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9ecef;
+        }
+        
+        .wheel-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 30px 0;
+        }
+        
+        .wheel-wrapper {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            margin: 20px auto;
+        }
+        
+        .wheel-border {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 8px solid #ff9800;
+            box-shadow: 0 0 30px rgba(255, 152, 0, 0.5);
+            animation: glow 2s infinite alternate;
+            z-index: 5;
+        }
+        
+        @keyframes glow {
+            from { box-shadow: 0 0 20px rgba(255, 152, 0, 0.5); }
+            to { box-shadow: 0 0 40px rgba(255, 152, 0, 0.8); }
+        }
+        
+        .wheel {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            border-radius: 50%;
+            overflow: hidden;
+            box-shadow: 0 0 0 10px #f8f9fa, 0 0 30px rgba(0, 0, 0, 0.1);
+            transition: transform 5s cubic-bezier(0.2, 0.8, 0.3, 1);
+            z-index: 10;
+        }
+        
+        .wheel-segment {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            transform-origin: bottom right;
+            left: 0;
+            top: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+        
+        .segment-content {
+            transform: rotate(30deg);
+            text-align: center;
+            font-size: 14px;
+            font-weight: 700;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .segment-amount {
+            font-size: 16px;
+        }
+        
+        .segment-icon {
+            font-size: 18px;
+            margin-top: 3px;
+        }
+        
+        .wheel-center {
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #ff9800, #f57c00);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 15;
+            box-shadow: 0 0 20px rgba(255, 152, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            border: 3px solid white;
+            font-size: 18px;
+        }
+        
+        .wheel-pointer {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 50px;
+            z-index: 20;
+        }
+        
+        .wheel-pointer i {
+            font-size: 50px;
+            color: #f44336;
+            filter: drop-shadow(0 2px 5px rgba(0,0,0,0.3));
+        }
+        
+        .spin-btn {
+            background: linear-gradient(135deg, #ff9800, #f57c00);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(255, 152, 0, 0.3);
+        }
+        
+        .spin-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(255, 152, 0, 0.4);
+        }
+        
+        .spin-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .wheel-prizes {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 30px;
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .prize-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            border: 2px solid #e9ecef;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .prize-icon {
+            font-size: 30px;
+        }
+        
+        .prize-amount {
+            font-size: 20px;
+            font-weight: 800;
+            color: #1976d2;
+        }
+        
+        .prize-name {
+            color: #6c757d;
+            font-size: 14px;
+        }
+        
+        /* ===== رسالة الجائزة ===== */
+        .prize-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .prize-content {
+            background: white;
+            border-radius: 25px;
+            padding: 40px;
+            text-align: center;
+            max-width: 400px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            animation: prizeAppear 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 5px solid #ff9800;
+            position: relative;
+        }
+        
+        @keyframes prizeAppear {
+            0% { transform: scale(0) rotate(-180deg); }
+            100% { transform: scale(1) rotate(0); }
+        }
+        
+        .prize-icon-big {
+            font-size: 80px;
+            margin-bottom: 20px;
+            color: #ff9800;
+            animation: bounce 1s infinite alternate;
+        }
+        
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-20px); }
+        }
+        
+        /* ===== المهام ===== */
+        .tasks-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin: 40px 0;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9ecef;
+        }
+        
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        
+        .task-item:hover {
+            border-color: #1976d2;
+            transform: translateX(-5px);
+        }
+        
+        .task-info h4 {
+            color: #1976d2;
+            margin-bottom: 5px;
+        }
+        
+        .task-reward {
+            background: linear-gradient(135deg, #ff9800, #f57c00);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .task-btn {
+            background: linear-gradient(135deg, #4caf50, #2e7d32);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .task-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(76, 175, 80, 0.3);
+        }
+        
+        .task-btn.completed {
+            background: #6c757d;
+            cursor: default;
+        }
+        
+        /* ===== الإحالات ===== */
+        .referrals-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin: 40px 0;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9ecef;
+        }
+        
+        .referral-code {
+            background: linear-gradient(135deg, #9c27b0, #6a1b9a);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 20px 0;
+            font-size: 24px;
+            letter-spacing: 5px;
+            font-weight: 900;
+        }
+        
+        .share-link-container {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border: 2px dashed #dee2e6;
+            text-align: center;
+        }
+        
+        .share-link {
+            font-size: 16px;
+            color: #1976d2;
+            word-break: break-all;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .copy-btn {
+            background: linear-gradient(135deg, #1976d2, #0d47a1);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .copy-btn:hover {
+            background: linear-gradient(135deg, #0d47a1, #1976d2);
+            transform: translateY(-3px);
+        }
+        
+        /* ===== معلومات المحفظة ===== */
+        .master-card {
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            color: white;
+            padding: 25px;
+            border-radius: 20px;
+            margin: 25px 0;
+            box-shadow: 0 15px 35px rgba(106, 17, 203, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .master-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1%, transparent 1%);
+            background-size: 30px 30px;
+            opacity: 0.3;
+        }
+        
+        .master-card-title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            opacity: 0.9;
+        }
+        
+        .master-card-number {
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            margin: 15px 0;
+            font-family: monospace;
+        }
+        
+        /* ===== تحميل الصورة ===== */
+        .upload-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border: 2px dashed #dee2e6;
+            text-align: center;
+        }
+        
+        .upload-btn {
+            background: linear-gradient(135deg, #1976d2, #0d47a1);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* ===== الحساب ===== */
+        .account-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin: 40px 0;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9ecef;
+        }
+        
+        /* ===== بطاقة المقدمة ===== */
+        .intro-card {
+            background: linear-gradient(135deg, #9c27b0, #6a1b9a);
+            color: white;
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(156, 39, 176, 0.2);
+            animation: slideIn 0.6s ease;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .intro-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #9c27b0;
+            font-size: 28px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            margin: 0 auto 20px;
+        }
+        
+        .intro-card h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        
+        .intro-detail {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .intro-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .intro-stat {
+            text-align: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+        }
+        
+        .account-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 25px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #495057;
+            font-weight: 600;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 15px;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            color: #333;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #1976d2;
+            background: white;
+        }
+        
+        .save-btn {
+            background: linear-gradient(135deg, #1976d2, #0d47a1);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            grid-column: 1 / -1;
+        }
+        
+        .save-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(25, 118, 210, 0.3);
+        }
+        
+        /* ===== التواصل مع الدعم ===== */
+        .support-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin: 40px 0;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9ecef;
+        }
+        
+        .support-methods {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+        
+        .support-method {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .support-method:hover {
+            background: linear-gradient(135deg, #1976d2, #0d47a1);
+            color: white;
+            border-color: #1976d2;
+            transform: translateY(-5px);
+        }
+        
+        .support-method:hover .support-icon {
+            color: white;
+        }
+        
+        .support-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+            color: #1976d2;
+        }
+        
+        .support-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .support-desc {
+            font-size: 14px;
+            color: #6c757d;
+        }
+        
+        .support-method:hover .support-desc {
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        /* ===== قسم الإيداع والسحب في الحساب ===== */
+        .wallet-account-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin: 40px 0;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9ecef;
+        }
+        
+        .wallet-actions-account {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 25px;
+        }
+        
+        .wallet-action-account-btn {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .wallet-action-account-btn:hover {
+            background: linear-gradient(135deg, #1976d2, #0d47a1);
+            color: white;
+            border-color: #1976d2;
+            transform: translateY(-5px);
+        }
+        
+        .wallet-action-account-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+        
+        /* ===== صفحة الإيداع ===== */
+        .deposit-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9ecef;
+        }
+        
+        /* ===== صفحة السحب ===== */
+        .withdraw-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9ecef;
+        }
+        
+        .amount-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .amount-btn {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 18px;
+        }
+        
+        .amount-btn:hover {
+            background: #1976d2;
+            color: white;
+            border-color: #1976d2;
+        }
+        
+        .amount-btn.selected {
+            background: linear-gradient(135deg, #1976d2, #0d47a1);
+            color: white;
+            border-color: #1976d2;
+        }
+        
+        .custom-amount {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .custom-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(135deg, #4caf50, #2e7d32);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(76, 175, 80, 0.3);
+        }
+        
+        /* ===== تفاصيل السحب ===== */
+        .withdraw-details {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 25px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-label {
+            color: #6c757d;
+        }
+        
+        .detail-value {
+            font-weight: 600;
+        }
+        
+        .warning-box {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        
+        /* ===== عداد الوقت للعقود المفعلة ===== */
+        .timer-container {
+            background: linear-gradient(135deg, #4caf50, #2e7d32);
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .timer-title {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        
+        .timer-display {
+            font-size: 28px;
+            font-weight: 900;
+            font-family: monospace;
+            letter-spacing: 2px;
+        }
+        
+        .timer-plan-name {
+            font-size: 14px;
+            margin-top: 10px;
+            opacity: 0.9;
+        }
+        
+        /* ===== رسالة تفعيل العرض ===== */
+        .activation-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .activation-content {
+            background: white;
+            border-radius: 25px;
+            padding: 40px;
+            text-align: center;
+            max-width: 500px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            animation: activationAppear 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 5px solid #4caf50;
+            position: relative;
+        }
+        
+        @keyframes activationAppear {
+            0% { transform: scale(0) rotate(-180deg); }
+            100% { transform: scale(1) rotate(0); }
+        }
+        
+        .activation-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            color: #4caf50;
+            animation: bounce 1s infinite alternate;
+        }
+        
+        /* ===== تفاصيل العقد النشط ===== */
+        .contract-details {
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            color: white;
+            padding: 25px;
+            border-radius: 20px;
+            margin: 25px 0;
+            box-shadow: 0 15px 35px rgba(106, 17, 203, 0.2);
+        }
+        
+        .contract-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .contract-stat {
+            text-align: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+        }
+        
+        .stat-value {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        
+        /* ===== زر استلام المكافأة اليومية ===== */
+        .daily-reward-btn {
+            background: linear-gradient(135deg, #ff9800, #f57c00);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .daily-reward-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(255, 152, 0, 0.3);
+        }
+        
+        .daily-reward-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        /* ===== استجابة للشاشات الصغيرة ===== */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px;
+                flex-wrap: wrap;
+            }
+            
+            .user-info {
+                margin-top: 10px;
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .plans-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .account-form {
+                grid-template-columns: 1fr;
+            }
+            
+            .amount-buttons {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .wheel-wrapper {
+                width: 280px;
+                height: 280px;
+            }
+            
+            .wallet-actions-account {
+                grid-template-columns: 1fr;
+            }
+            
+            .wheel-prizes {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .support-methods {
+                grid-template-columns: 1fr;
+            }
+            
+            .bottom-nav {
+                grid-template-columns: repeat(5, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ===== شريط التنقل العلوي ===== -->
+    <nav class="navbar">
+        <a href="#" class="logo">
+            <div class="logo-icon">🏢</div>
+            VIP ESTATE
+        </a>
+        
+        <div class="user-info">
+            <div class="user-details">
+                <div class="user-name" id="userName">محمد أحمد</div>
+                <div class="user-level">المستوى: الماسي ⭐</div>
+            </div>
+            
+            <div class="user-avatar">م</div>
+            
+            <!-- زر تسجيل الخروج - عند الضغط عليه ينتقل لصفحة تسجيل الدخول -->
+            <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+                تسجيل الخروج
+            </button>
+        </div>
+    </nav>
+    
+    <!-- ===== المحتوى الرئيسي ===== -->
+    <div class="main-content">
+        <!-- ===== قسم العروض الاستثمارية (الصفحة الرئيسية) ===== -->
+        <div id="investmentsSection" class="content-section active">
+            <!-- موجز الموقع يظهر فقط في الصفحة الرئيسية -->
+            <div class="site-summary">
+                <div class="summary-title">
+                    <i class="fas fa-info-circle"></i>
+                    موجز المنصة
+                </div>
+                <div class="summary-content" id="siteSummary">
+                    مرحباً بكم في منصة VIP Estate للاستثمار العقاري الذكي. نقدم لكم فرص استثمارية حصرية بأعلى العوائد وأفضل الشروط. استثمر اليوم وابدأ رحلتك نحو النجاح المالي.
+                </div>
+            </div>
+            
+            <!-- تفاصيل العقد النشط يظهر فقط إذا كان هناك عقد نشط -->
+            <div id="activeContractDetails" class="contract-details" style="display: none;">
+                <h3 style="text-align: center; margin-bottom: 20px;">تفاصيل العقد النشط</h3>
+                <div class="contract-stats">
+                    <div class="contract-stat">
+                        <div class="stat-value" id="contractDaysLeft">0 يوم</div>
+                        <div class="stat-label">المدة المتبقية</div>
+                    </div>
+                    <div class="contract-stat">
+                        <div class="stat-value" id="contractDailyProfit">0 دينار</div>
+                        <div class="stat-label">الربح اليومي</div>
+                    </div>
+                    <div class="contract-stat">
+                        <div class="stat-value" id="contractTotalReceived">0 دينار</div>
+                        <div class="stat-label">المستلم حتى الآن</div>
+                    </div>
+                    <div class="contract-stat">
+                        <div class="stat-value" id="contractRemainingProfit">0 دينار</div>
+                        <div class="stat-label">المتبقي للاستلام</div>
+                    </div>
+                </div>
+                <!-- زر استلام المكافأة اليومية -->
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="daily-reward-btn" id="dailyRewardBtn" onclick="claimDailyReward()" disabled>
+                        <i class="fas fa-gift"></i>
+                        استلام المكافأة اليومية
+                    </button>
+                    <div id="dailyRewardTimer" style="color: white; margin-top: 10px; font-size: 14px;"></div>
+                </div>
+            </div>
+            
+            <!-- عداد الوقت للعقود المفعلة -->
+            <div id="activePlanTimer" class="timer-container" style="display: none;">
+                <div class="timer-title">⏳ الوقت المتبقي للعقد النشط</div>
+                <div class="timer-display" id="timerDisplay">00:00:00</div>
+                <div class="timer-plan-name" id="activePlanName"></div>
+            </div>
+            
+            <div class="plans-section">
+                <h2 class="section-title">
+                    <i class="fas fa-gem"></i>
+                    العروض الاستثمارية
+                </h2>
+                
+                <div class="plans-grid" id="plansContainer">
+                    <!-- العروض ستضاف هنا بالجافاسكريبت -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- ===== قسم المهام ===== -->
+        <div id="tasksSection" class="content-section">
+            <div class="tasks-section">
+                <h2 class="section-title">
+                    <i class="fas fa-tasks"></i>
+                    المهام اليومية
+                </h2>
+                
+                <div id="tasksContainer">
+                    <!-- المهام ستضاف هنا بالجافاسكريبت -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- ===== قسم عجلة الحظ ===== -->
+        <div id="wheelSection" class="content-section">
+            <div class="wheel-section">
+                <h2 class="section-title">
+                    <i class="fas fa-dharmachakra"></i>
+                    عجلة الحظ
+                </h2>
+                <p style="text-align: center; color: #6c757d; margin-bottom: 20px;">دور العجلة واربح جوائز قيمة! (محاولة واحدة يومياً)</p>
+                
+                <div class="wheel-container">
+                    <div class="wheel-wrapper">
+                        <div class="wheel-border"></div>
+                        <div class="wheel-pointer">
+                            <i class="fas fa-caret-down"></i>
+                        </div>
+                        
+                        <div class="wheel" id="wheel">
+                            <!-- الأقسام ستضاف بالجافاسكريبت -->
+                        </div>
+                        
+                        <div class="wheel-center" onclick="spinWheel()" id="spinBtn">
+                            <span>دور</span>
+                        </div>
+                    </div>
+                    
+                    <button class="spin-btn" onclick="spinWheel()" id="spinButton">دور العجلة (محاولة واحدة)</button>
+                    
+                    <div class="wheel-prizes">
+                        <div class="prize-item">
+                            <div class="prize-icon">💰</div>
+                            <div class="prize-amount">150 دينار</div>
+                            <div class="prize-name">جائزة صغيرة</div>
+                        </div>
+                        <div class="prize-item">
+                            <div class="prize-icon">💰</div>
+                            <div class="prize-amount">200 دينار</div>
+                            <div class="prize-name">جائزة متوسطة</div>
+                        </div>
+                        <div class="prize-item">
+                            <div class="prize-icon">💰</div>
+                            <div class="prize-amount">250 دينار</div>
+                            <div class="prize-name">جائزة كبيرة</div>
+                        </div>
+                        <div class="prize-item">
+                            <div class="prize-icon">💎</div>
+                            <div class="prize-amount">آيفون 11</div>
+                            <div class="prize-name">جائزة كبرى</div>
+                        </div>
+                        <div class="prize-item">
+                            <div class="prize-icon">💎</div>
+                            <div class="prize-amount">100 دولار</div>
+                            <div class="prize-name">جائزة كبرى</div>
+                        </div>
+                        <div class="prize-item">
+                            <div class="prize-icon">💎</div>
+                            <div class="prize-amount">50,000 دينار</div>
+                            <div class="prize-name">الجائزة الكبرى</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ===== قسم الإحالات ===== -->
+        <div id="referralsSection" class="content-section">
+            <div class="referrals-section">
+                <h2 class="section-title">
+                    <i class="fas fa-user-friends"></i>
+                    برنامج الإحالة
+                </h2>
+                
+                <div style="text-align: center;">
+                    <p style="color: #6c757d; margin-bottom: 20px;">ادع أصدقائك واحصل على 15% من أرباحهم!</p>
+                    
+                    <div class="share-link-container">
+                        <h3 style="color: #1976d2; margin-bottom: 15px;">رابط المشاركة المباشر</h3>
+                        <div class="share-link" id="shareLink">
+                            https://vip-estate.com/join?ref=REF-7A9B3C
+                        </div>
+                        
+                        <button class="copy-btn" onclick="copyShareLink()">
+                            <i class="fas fa-copy"></i> نسخ رابط المشاركة
+                        </button>
+                    </div>
+                    
+                    <div class="referral-code" id="referralCode">
+                        REF-7A9B3C
+                    </div>
+                    
+                    <button class="copy-btn" onclick="copyReferralCode()">
+                        <i class="fas fa-copy"></i> نسخ كود الإحالة
+                    </button>
+                    
+                    <div style="margin-top: 30px;">
+                        <h3 style="color: #1976d2; margin-bottom: 15px;">أصدقائك المدعوين</h3>
+                        <div id="referralsList">
+                            <!-- الأصدقاء سيتم إضافتهم هنا -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ===== قسم الحساب ===== -->
+        <div id="accountSection" class="content-section">
+            <!-- بطاقة المقدمة التفصيلية -->
+            <div class="intro-card" id="introCard">
+                <div class="intro-avatar">م</div>
+                <h2>مرحباً بك، محمد أحمد!</h2>
+                <div class="intro-detail">
+                    <span>العمر:</span>
+                    <span>34 سنة</span>
+                </div>
+                <div class="intro-detail">
+                    <span>عضو منذ:</span>
+                    <span>45 يوم</span>
+                </div>
+                <div class="intro-detail">
+                    <span>رمز الإحالة:</span>
+                    <span>REF-7A9B3C</span>
+                </div>
+                <div class="intro-detail">
+                    <span>المستوى:</span>
+                    <span>الماسي ⭐</span>
+                </div>
+                <div class="intro-stats">
+                    <div class="intro-stat">
+                        <div style="font-size: 20px; font-weight: 800;">1,850,000</div>
+                        <div style="font-size: 12px; opacity: 0.9;">رصيد المحفظة</div>
+                    </div>
+                    <div class="intro-stat">
+                        <div style="font-size: 20px; font-weight: 800; color: #4caf50;">+150,000</div>
+                        <div style="font-size: 12px; opacity: 0.9;">أرباح اليوم</div>
+                    </div>
+                    <div class="intro-stat">
+                        <div style="font-size: 20px; font-weight: 800;">5</div>
+                        <div style="font-size: 12px; opacity: 0.9;">أصدقاء مدعوين</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- قسم الإيداع والسحب -->
+            <div class="wallet-account-section">
+                <h2 class="section-title">
+                    <i class="fas fa-wallet"></i>
+                    الإيداع والسحب
+                </h2>
+                
+                <div class="wallet-actions-account">
+                    <div class="wallet-action-account-btn" onclick="showDepositPage()">
+                        <div class="wallet-action-account-icon">💳</div>
+                        <h3>الإيداع</h3>
+                        <p style="color: #6c757d; font-size: 14px;">أضف رصيد إلى محفظتك</p>
+                    </div>
+                    
+                    <div class="wallet-action-account-btn" onclick="showWithdrawPage()">
+                        <div class="wallet-action-account-icon">🏧</div>
+                        <h3>السحب</h3>
+                        <p style="color: #6c757d; font-size: 14px;">اسحب أرباحك</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- قسم تغيير كلمة المرور -->
+            <div class="account-section">
+                <h2 class="section-title">
+                    <i class="fas fa-key"></i>
+                    تغيير كلمة المرور
+                </h2>
+                
+                <form class="account-form">
+                    <div class="form-group">
+                        <label class="form-label">كلمة المرور الحالية</label>
+                        <input type="password" class="form-input" placeholder="أدخل كلمة المرور الحالية" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">كلمة المرور الجديدة</label>
+                        <input type="password" class="form-input" placeholder="أدخل كلمة المرور الجديدة" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">تأكيد كلمة المرور الجديدة</label>
+                        <input type="password" class="form-input" placeholder="أعد إدخال كلمة المرور الجديدة" required>
+                    </div>
+                    
+                    <button type="button" class="save-btn" onclick="changePassword()">
+                        <i class="fas fa-save"></i> تغيير كلمة المرور
+                    </button>
+                </form>
+            </div>
+            
+            <!-- قسم التواصل مع الدعم -->
+            <div class="support-section">
+                <h2 class="section-title">
+                    <i class="fas fa-headset"></i>
+                    التواصل مع الدعم
+                </h2>
+                
+                <div class="support-methods">
+                    <div class="support-method" onclick="contactSupport('whatsapp')">
+                        <div class="support-icon">📱</div>
+                        <div class="support-title">واتساب</div>
+                        <div class="support-desc">+964 771 234 5678</div>
+                    </div>
+                    
+                    <div class="support-method" onclick="contactSupport('telegram')">
+                        <div class="support-icon">✈️</div>
+                        <div class="support-title">تيليجرام</div>
+                        <div class="support-desc">@VIPEstate_Support</div>
+                    </div>
+                    
+                    <div class="support-method" onclick="contactSupport('email')">
+                        <div class="support-icon">📧</div>
+                        <div class="support-title">البريد الإلكتروني</div>
+                        <div class="support-desc">support@vip-estate.com</div>
+                    </div>
+                    
+                    <div class="support-method" onclick="contactSupport('phone')">
+                        <div class="support-icon">📞</div>
+                        <div class="support-title">الاتصال المباشر</div>
+                        <div class="support-desc">0770 123 4567</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ===== صفحة الإيداع ===== -->
+        <div id="depositPage" class="content-section">
+            <div class="deposit-section">
+                <h2 class="section-title">
+                    <i class="fas fa-plus-circle"></i>
+                    إيداع رصيد
+                </h2>
+                
+                <!-- معلومات المحفظة للإيداع -->
+                <div class="master-card">
+                    <div class="master-card-title">رقم الماستر كارد للتحويل</div>
+                    <div class="master-card-number" id="masterCardNumber">1234567890</div>
+                    <div style="font-size: 14px; opacity: 0.9;">يمكن تحديثه من قبل المدير</div>
+                </div>
+                
+                <h3 style="color: #1976d2; margin-bottom: 20px;">اختر مبلغ الإيداع (بالألف دينار)</h3>
+                
+                <div class="amount-buttons" id="depositButtons">
+                    <!-- أزرار الإيداع ستضاف بالجافاسكريبت -->
+                </div>
+                
+                <div class="custom-amount">
+                    <input type="number" class="custom-input" id="customDeposit" placeholder="مبلغ إيداع آخر (100,000+)" min="100000">
+                    <button class="submit-btn" onclick="processDeposit()">
+                        تأكيد الإيداع
+                    </button>
+                </div>
+                
+                <div class="upload-section">
+                    <p style="color: #6c757d; margin-bottom: 15px;">أرفق صورة إيصال التحويل</p>
+                    <button class="upload-btn">
+                        <i class="fas fa-upload"></i> رفع صورة الإيصال
+                    </button>
+                </div>
+                
+                <button class="invest-btn" onclick="showAccountSection()" style="margin-top: 30px;">
+                    <i class="fas fa-arrow-right"></i> العودة للحساب
+                </button>
+            </div>
+        </div>
+        
+        <!-- ===== صفحة السحب ===== -->
+        <div id="withdrawPage" class="content-section">
+            <div class="withdraw-section">
+                <h2 class="section-title">
+                    <i class="fas fa-minus-circle"></i>
+                    سحب أرباح
+                </h2>
+                
+                <h3 style="color: #1976d2; margin-bottom: 20px;">اختر مبلغ السحب (بالألف دينار)</h3>
+                
+                <div class="amount-buttons" id="withdrawButtons">
+                    <!-- أزرار السحب ستضاف بالجافاسكريبت -->
+                </div>
+                
+                <div class="withdraw-details">
+                    <div class="detail-item">
+                        <span class="detail-label">عمولة السحب:</span>
+                        <span class="detail-value" style="color: #f44336;">20%</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">وقت المعالجة:</span>
+                        <span class="detail-value">أقل من ساعة</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">أوقات السحب:</span>
+                        <span class="detail-value">8 صباحاً - 4 مساءً</span>
+                    </div>
+                </div>
+                
+                <div class="warning-box">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    سيتم خصم عمولة 20% من مبلغ السحب. تأكد من أن المبلغ المطلوب متاح في رصيدك.
+                </div>
+                
+                <div style="margin-top: 25px;">
+                    <h4 style="color: #1976d2; margin-bottom: 15px;">معلومات السحب</h4>
+                    <input type="text" class="form-input" placeholder="الاسم الكامل" style="margin-bottom: 15px;">
+                    <input type="text" class="form-input" placeholder="رقم الماستر (10 أرقام)" maxlength="10">
+                    
+                    <button class="submit-btn" onclick="processWithdrawal()" style="margin-top: 20px; width: 100%;">
+                        <i class="fas fa-paper-plane"></i> تقديم طلب السحب
+                    </button>
+                </div>
+                
+                <button class="invest-btn" onclick="showAccountSection()" style="margin-top: 30px;">
+                    <i class="fas fa-arrow-right"></i> العودة للحساب
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ===== القوائم الأفقية في الأسفل (5 قوائم فقط) ===== -->
+    <div class="bottom-nav">
+        <a href="#" class="nav-item active" onclick="showSection('investmentsSection')">
+            <div class="nav-icon">💎</div>
+            <div class="nav-label">العروض</div>
+        </a>
+        
+        <a href="#" class="nav-item" onclick="showSection('tasksSection')">
+            <div class="nav-icon">✅</div>
+            <div class="nav-label">المهام</div>
+        </a>
+        
+        <a href="#" class="nav-item" onclick="showSection('wheelSection')">
+            <div class="nav-icon">🎰</div>
+            <div class="nav-label">عجلة الحظ</div>
+        </a>
+        
+        <a href="#" class="nav-item" onclick="showSection('referralsSection')">
+            <div class="nav-icon">👥</div>
+            <div class="nav-label">الإحالة</div>
+        </a>
+        
+        <a href="#" class="nav-item" onclick="showSection('accountSection')">
+            <div class="nav-icon">⚙️</div>
+            <div class="nav-label">الحساب</div>
+        </a>
+    </div>
+    
+    <!-- ===== عرض تفاصيل الخطة ===== -->
+    <div class="plan-detail-overlay" id="planDetailOverlay">
+        <div class="plan-detail-modal">
+            <div class="plan-detail-header">
+                <button class="close-plan-detail" onclick="closePlanDetail()">
+                    <i class="fas fa-times"></i>
+                </button>
+                <h2 id="detailPlanName">العرض الأساسي</h2>
+                <div class="plan-price" id="detailPlanPrice">25,000 دينار</div>
+            </div>
+            
+            <div class="plan-detail-body">
+                <div class="detail-features" id="detailFeatures">
+                    <!-- تفاصيل الخطة ستضاف هنا -->
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="activate-btn" id="activateBtn" onclick="activatePlan()">
+                        <i class="fas fa-check-circle"></i> تفعيل العرض
+                    </button>
+                    <button class="cancel-btn" onclick="closePlanDetail()">
+                        <i class="fas fa-times-circle"></i> إلغاء والعودة
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ===== رسالة الجائزة ===== -->
+    <div class="prize-modal" id="prizeModal">
+        <div class="prize-content">
+            <div class="prize-icon-big" id="prizeIcon">🎁</div>
+            <h2 id="prizeTitle">مبروك! لقد ربحت</h2>
+            <div class="plan-price" id="prizeAmount">5,000 دينار</div>
+            <p id="prizeMessage">تم إضافة المبلغ إلى رصيدك بنجاح!</p>
+            <button class="spin-btn" onclick="closePrizeModal()" style="margin-top: 20px;">
+                <i class="fas fa-check"></i> تم
+            </button>
+        </div>
+    </div>
+    
+    <!-- ===== رسالة تفعيل العرض ===== -->
+    <div class="activation-modal" id="activationModal">
+        <div class="activation-content">
+            <div class="activation-icon" id="activationIcon">🎉</div>
+            <h2 id="activationTitle">تم التفعيل بنجاح!</h2>
+            <div class="plan-price" id="activationPlanName">العرض الأساسي</div>
+            <div style="margin: 20px 0;">
+                <div style="font-size: 18px; margin-bottom: 10px;">🎁 مكافأة التفعيل: <span id="activationBonus">0</span> دينار</div>
+                <div style="font-size: 16px; color: #6c757d;">تم إضافة المكافأة إلى رصيدك</div>
+            </div>
+            <button class="spin-btn" onclick="closeActivationModal()" style="margin-top: 20px; background: linear-gradient(135deg, #4caf50, #2e7d32);">
+                <i class="fas fa-check"></i> تم
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ===== المتغيرات العامة =====
+        
+        // بيانات العروض الاستثمارية (بالألف دينار)
+        const plans = [
+            { id:1, name:'العرض الأساسي', price:25000, daily:2500, total:50000, days:45, roi:100 },
+            { id:2, name:'العرض الفضي', price:50000, daily:5500, total:110000, days:50, roi:120 },
+            { id:3, name:'العرض الذهبي', price:75000, daily:9000, total:180000, days:55, roi:140 },
+            { id:4, name:'العرض البلاتيني', price:100000, daily:13000, total:260000, days:60, roi:160 },
+            { id:5, name:'العرض الماسي', price:150000, daily:21000, total:420000, days:70, roi:180 },
+            { id:6, name:'العرض الماسي المميز', price:200000, daily:30000, total:600000, days:80, roi:200 },
+            { id:7, name:'العرض الإمبراطوري', price:350000, daily:56000, total:1120000, days:90, roi:220 }
+        ];
+        
+        // بيانات المهام
+        const tasks = [
+            { id:1, name:'سجل دخول يومياً', description:'سجل دخولك كل يوم', reward:500, completed:true },
+            { id:2, name:'استثمر لأول مرة', description:'ابدأ بأول استثمار لك', reward:5000, completed:false },
+            { id:3, name:'ادعِ 3 أصدقاء', description:'ادعُ 3 أصدقاء للانضمام', reward:15000, completed:false },
+            { id:4, name:'استثمر 100,000 دينار', description:'استثمر مبلغ 100,000 دينار أو أكثر', reward:25000, completed:false },
+            { id:5, name:'فعالية العجلة', description:'دور عجلة الحظ اليومية', reward:1000, completed:false }
+        ];
+        
+        // بيانات الجوائز في عجلة الحظ (6 فقرات)
+        const wheelPrizes = [
+            { amount: 150, name: '150 دينار', icon: '💰', color: '#FF6384', type: 'normal' },
+            { amount: 200, name: '200 دينار', icon: '💰', color: '#36A2EB', type: 'normal' },
+            { amount: 250, name: '250 دينار', icon: '💰', color: '#FFCE56', type: 'normal' },
+            { amount: 0, name: 'آيفون 11', icon: '📱', color: '#4BC0C0', type: 'grand' },
+            { amount: 100, name: '100 دولار', icon: '💵', color: '#9966FF', type: 'grand' },
+            { amount: 50000, name: '50,000 دينار', icon: '💎', color: '#FF9F40', type: 'grand' }
+        ];
+        
+        // مبالغ الإيداع الثابتة (بالألف دينار)
+        const depositAmounts = [12, 25, 50, 60, 70, 80];
+        
+        // مبالغ السحب الثابتة (بالألف دينار)
+        const withdrawAmounts = [12.5, 25, 50, 100, 125, 200];
+        
+        // بيانات الإحالات
+        const referrals = [
+            { name: 'أحمد محمد', joined: '2024-01-15', earnings: 250000, level: 'ذهبي' },
+            { name: 'سامر كريم', joined: '2024-01-20', earnings: 180000, level: 'فضي' },
+            { name: 'مصطفى علي', joined: '2024-02-01', earnings: 120000, level: 'برونزي' }
+        ];
+        
+        // متغيرات النظام
+        let currentPlan = null; // الخطة الحالية المعروضة
+        let spinsLeft = 1; // عدد المحاولات المتبقية في عجلة الحظ
+        let isSpinning = false; // هل العجلة تدور الآن؟
+        let selectedDepositAmount = 0; // مبلغ الإيداع المختار
+        let selectedWithdrawAmount = 0; // مبلغ السحب المختار
+        let activePlanId = null; // معرف الخطة النشطة
+        let planEndTime = null; // وقت انتهاء الخطة النشطة
+        let timerInterval = null; // مؤقت تحديث العداد
+        let contractStartTime = null; // وقت بداية العقد
+        let totalReceived = 0; // إجمالي المبلغ المستلم
+        let lastRewardClaimTime = null; // آخر وقت استلام للمكافأة اليومية
+        let dailyRewardTimerInterval = null; // مؤقت المكافأة اليومية
+        
+        // ===== دوال تحميل المحتوى =====
+        
+        // تحميل العروض الاستثمارية
+        function loadPlans() {
+            const container = document.getElementById('plansContainer');
+            container.innerHTML = '';
+            
+            plans.forEach(plan => {
+                const planCard = document.createElement('div');
+                planCard.className = 'plan-card';
+                
+                let statusHTML = '';
+                let buttonText = 'عرض التفاصيل';
+                let buttonDisabled = false;
+                
+                // التحقق من حالة الخطة
+                const isActive = activePlanId === plan.id;
+                const isExpired = localStorage.getItem(`activatedPlan_${plan.id}`) === 'true';
+                
+                if (isActive) {
+                    statusHTML = `
+                        <div class="plan-status active">
+                            <i class="fas fa-check-circle"></i> مشترك حالياً
+                        </div>
+                    `;
+                    buttonText = 'عرض التفاصيل (نشط)';
+                } else if (isExpired) {
+                    statusHTML = `
+                        <div class="plan-status expired">
+                            <i class="fas fa-history"></i> تم الانتهاء
+                        </div>
+                    `;
+                    buttonText = 'تم الانتهاء';
+                    buttonDisabled = true;
+                }
+                
+                planCard.innerHTML = `
+                    <div class="plan-header">
+                        <div class="plan-name">${plan.name}</div>
+                        <div class="plan-price">${formatNumber(plan.price)} دينار</div>
+                    </div>
+                    <div class="plan-body">
+                        <div class="plan-feature">
+                            <span class="feature-label">الربح اليومي</span>
+                            <span class="feature-value" style="color: #4caf50;">${formatNumber(plan.daily)} دينار</span>
+                        </div>
+                        <div class="plan-feature">
+                            <span class="feature-label">إجمالي الربح</span>
+                            <span class="feature-value" style="color: #4caf50;">${formatNumber(plan.total)} دينار</span>
+                        </div>
+                        <div class="plan-feature">
+                            <span class="feature-label">مدة العقد</span>
+                            <span class="feature-value">${plan.days} يوم</span>
+                        </div>
+                        <div class="plan-feature">
+                            <span class="feature-label">نسبة العائد</span>
+                            <span class="feature-value" style="color: #4caf50;">${plan.roi}%</span>
+                        </div>
+                        ${statusHTML}
+                        <button class="invest-btn" onclick="showPlanDetail(${plan.id})" ${buttonDisabled ? 'disabled style="background: #6c757d;"' : ''}>
+                            <i class="fas fa-gem"></i> ${buttonText}
+                        </button>
+                    </div>
+                `;
+                container.appendChild(planCard);
+            });
+            
+            // تحديث العداد إذا كان هناك عقد نشط
+            if (activePlanId) {
+                updateTimerDisplay();
+                updateContractDetails();
+                document.getElementById('activeContractDetails').style.display = 'block';
+                document.getElementById('activePlanTimer').style.display = 'block';
+                updateDailyRewardButton();
+            } else {
+                document.getElementById('activeContractDetails').style.display = 'none';
+                document.getElementById('activePlanTimer').style.display = 'none';
+            }
+        }
+        
+        // تحديث تفاصيل العقد النشط
+        function updateContractDetails() {
+            if (!activePlanId) return;
+            
+            const plan = plans.find(p => p.id === activePlanId);
+            if (!plan) return;
+            
+            const now = new Date();
+            const timeLeft = planEndTime - now;
+            
+            if (timeLeft <= 0) {
+                // العقد انتهى
+                if (activePlanId) {
+                    localStorage.setItem(`activatedPlan_${activePlanId}`, 'true');
+                }
+                activePlanId = null;
+                loadPlans();
+                return;
+            }
+            
+            // حساب الأيام المتبقية
+            const daysLeft = Math.floor(timeLeft / (1000 * 60 * 60 * 24)) + 1;
+            
+            // حساب الأيام المنقضية
+            const daysPassed = Math.max(0, plan.days - daysLeft);
+            
+            // حساب المستلم حتى الآن (لا يزيد عن إجمالي الربح)
+            const dailyEarnings = daysPassed * plan.daily;
+            totalReceived = Math.min(dailyEarnings, plan.total);
+            
+            // حساب المتبقي للاستلام
+            const remainingProfit = Math.max(0, plan.total - totalReceived);
+            
+            // تحديث العرض
+            document.getElementById('contractDaysLeft').textContent = `${daysLeft} يوم`;
+            document.getElementById('contractDailyProfit').textContent = `${formatNumber(plan.daily)} دينار`;
+            document.getElementById('contractTotalReceived').textContent = `${formatNumber(totalReceived)} دينار`;
+            document.getElementById('contractRemainingProfit').textContent = `${formatNumber(remainingProfit)} دينار`;
+            
+            // تحديث اسم الخطة في العداد
+            document.getElementById('activePlanName').textContent = plan.name;
+        }
+        
+        // تحديث زر المكافأة اليومية
+        function updateDailyRewardButton() {
+            if (!activePlanId) return;
+            
+            const plan = plans.find(p => p.id === activePlanId);
+            if (!plan) return;
+            
+            const now = new Date();
+            const lastClaim = localStorage.getItem(`lastRewardClaim_${activePlanId}`);
+            
+            if (lastClaim) {
+                lastRewardClaimTime = new Date(parseInt(lastClaim));
+                const timeSinceLastClaim = now - lastRewardClaimTime;
+                const hoursSinceLastClaim = timeSinceLastClaim / (1000 * 60 * 60);
+                
+                // إذا مرت أقل من 24 ساعة
+                if (hoursSinceLastClaim < 24) {
+                    const hoursLeft = 24 - hoursSinceLastClaim;
+                    const hours = Math.floor(hoursLeft);
+                    const minutes = Math.floor((hoursLeft - hours) * 60);
+                    
+                    document.getElementById('dailyRewardBtn').disabled = true;
+                    document.getElementById('dailyRewardTimer').textContent = `يمكنك الاستلام بعد: ${hours} ساعة ${minutes} دقيقة`;
+                } else {
+                    document.getElementById('dailyRewardBtn').disabled = false;
+                    document.getElementById('dailyRewardTimer').textContent = 'يمكنك استلام المكافأة الآن!';
+                }
+            } else {
+                document.getElementById('dailyRewardBtn').disabled = false;
+                document.getElementById('dailyRewardTimer').textContent = 'يمكنك استلام المكافأة الآن!';
+            }
+        }
+        
+        // استلام المكافأة اليومية
+        function claimDailyReward() {
+            if (!activePlanId) return;
+            
+            const plan = plans.find(p => p.id === activePlanId);
+            if (!plan) return;
+            
+            const now = new Date();
+            localStorage.setItem(`lastRewardClaim_${activePlanId}`, now.getTime().toString());
+            
+            // تحديث الإجمالي المستلم
+            totalReceived += plan.daily;
+            if (totalReceived > plan.total) {
+                totalReceived = plan.total;
+            }
+            
+            // تحديث العرض
+            updateContractDetails();
+            updateDailyRewardButton();
+            
+            // عرض رسالة النجاح
+            showPrize({
+                amount: plan.daily,
+                name: 'المكافأة اليومية',
+                icon: '💰',
+                color: '#4caf50',
+                type: 'normal'
+            });
+        }
+        
+        // تحميل المهام
+        function loadTasks() {
+            const container = document.getElementById('tasksContainer');
+            container.innerHTML = '';
+            
+            tasks.forEach(task => {
+                const taskItem = document.createElement('div');
+                taskItem.className = 'task-item';
+                taskItem.innerHTML = `
+                    <div class="task-info">
+                        <h4>${task.name}</h4>
+                        <p style="color: #6c757d; font-size: 14px;">${task.description}</p>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <div class="task-reward">+${formatNumber(task.reward)} دينار</div>
+                        <button class="task-btn ${task.completed ? 'completed' : ''}" 
+                                onclick="${task.completed ? '' : `completeTask(${task.id})`}"
+                                ${task.completed ? 'disabled' : ''}>
+                            ${task.completed ? 'مكتمل' : 'إكمال'}
+                        </button>
+                    </div>
+                `;
+                container.appendChild(taskItem);
+            });
+        }
+        
+        // إنشاء عجلة الحظ (6 فقرات)
+        function createWheel() {
+            const wheel = document.getElementById('wheel');
+            wheel.innerHTML = '';
+            
+            wheelPrizes.forEach((prize, index) => {
+                const segment = document.createElement('div');
+                segment.className = 'wheel-segment';
+                segment.style.transform = `rotate(${index * 60}deg)`;
+                segment.style.background = prize.color;
+                
+                let displayText = '';
+                if (prize.type === 'grand') {
+                    displayText = `
+                        <div class="segment-content">
+                            <div style="font-size: 11px; margin-top: 5px;">${prize.name}</div>
+                        </div>
+                    `;
+                } else {
+                    displayText = `
+                        <div class="segment-content">
+                            <div class="segment-amount">${formatNumber(prize.amount)}</div>
+                        </div>
+                    `;
+                }
+                
+                segment.innerHTML = displayText;
+                wheel.appendChild(segment);
+            });
+            
+            // تحديث عدد المحاولات المتبقية
+            document.getElementById('spinButton').textContent = `دور العجلة (محاولة واحدة)`;
+            document.getElementById('spinButton').disabled = spinsLeft === 0;
+        }
+        
+        // تحميل أزرار الإيداع
+        function loadDepositButtons() {
+            const container = document.getElementById('depositButtons');
+            container.innerHTML = '';
+            
+            depositAmounts.forEach(amount => {
+                const thousandAmount = amount * 1000;
+                const button = document.createElement('button');
+                button.className = 'amount-btn';
+                button.textContent = `${formatNumber(thousandAmount)} دينار`;
+                button.onclick = () => selectDepositAmount(thousandAmount);
+                container.appendChild(button);
+            });
+        }
+        
+        // تحميل أزرار السحب
+        function loadWithdrawButtons() {
+            const container = document.getElementById('withdrawButtons');
+            container.innerHTML = '';
+            
+            withdrawAmounts.forEach(amount => {
+                const thousandAmount = amount * 1000;
+                const button = document.createElement('button');
+                button.className = 'amount-btn';
+                button.textContent = `${formatNumber(thousandAmount)} دينار`;
+                button.onclick = () => selectWithdrawAmount(thousandAmount);
+                container.appendChild(button);
+            });
+        }
+        
+        // تحميل الإحالات
+        function loadReferrals() {
+            const container = document.getElementById('referralsList');
+            container.innerHTML = '';
+            
+            referrals.forEach(ref => {
+                const refItem = document.createElement('div');
+                refItem.className = 'task-item';
+                refItem.innerHTML = `
+                    <div class="task-info">
+                        <h4>${ref.name}</h4>
+                        <p style="color: #6c757d; font-size: 14px;">تاريخ الانضمام: ${ref.joined} | المستوى: ${ref.level}</p>
+                    </div>
+                    <div class="task-reward">+${formatNumber(ref.earnings)} دينار</div>
+                `;
+                container.appendChild(refItem);
+            });
+        }
+        
+        // ===== دوال التفاعل مع المستخدم =====
+        
+        // اختيار مبلغ الإيداع
+        function selectDepositAmount(amount) {
+            selectedDepositAmount = amount;
+            
+            document.querySelectorAll('#depositButtons .amount-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            event.target.classList.add('selected');
+            document.getElementById('customDeposit').value = amount;
+        }
+        
+        // اختيار مبلغ السحب
+        function selectWithdrawAmount(amount) {
+            selectedWithdrawAmount = amount;
+            
+            document.querySelectorAll('#withdrawButtons .amount-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            event.target.classList.add('selected');
+        }
+        
+        // معالجة الإيداع
+        function processDeposit() {
+            let amount = selectedDepositAmount;
+            const customAmount = document.getElementById('customDeposit').value;
+            
+            if (customAmount && parseInt(customAmount) >= 100000) {
+                amount = parseInt(customAmount);
+            }
+            
+            if (!amount || amount <= 0) {
+                alert('الرجاء اختيار مبلغ للإيداع');
+                return;
+            }
+            
+            if (confirm(`هل تريد إيداع مبلغ ${formatNumber(amount)} دينار؟\n\nسيتم تحويلك لصفحة الدفع.`)) {
+                alert(`تم تقديم طلب إيداع بقيمة ${formatNumber(amount)} دينار\n\nالرجاء تحويل المبلغ إلى الرقم:\n1234567890\nثم أرفق صورة الإيصال.`);
+            }
+        }
+        
+        // معالجة السحب
+        function processWithdrawal() {
+            if (!selectedWithdrawAmount || selectedWithdrawAmount <= 0) {
+                alert('الرجاء اختيار مبلغ للسحب');
+                return;
+            }
+            
+            const commission = selectedWithdrawAmount * 0.20;
+            const netAmount = selectedWithdrawAmount - commission;
+            
+            const confirmation = `
+                تأكيد طلب السحب:
+                
+                المبلغ المطلوب: ${formatNumber(selectedWithdrawAmount)} دينار
+                عمولة السحب (20%): ${formatNumber(commission)} دينار
+                المبلغ الصافي: ${formatNumber(netAmount)} دينار
+                
+                وقت المعالجة: أقل من ساعة
+                أوقات السحب: 8 صباحاً - 4 مساءً
+                
+                هل تريد المتابعة؟
+            `;
+            
+            if (confirm(confirmation)) {
+                alert(`✅ تم تقديم طلب سحب بقيمة ${formatNumber(selectedWithdrawAmount)} دينار\n\nسيتم معالجة طلبك خلال ساعة في أوقات العمل (8 ص - 4 م)`);
+            }
+        }
+        
+        // التواصل مع الدعم
+        function contactSupport(method) {
+            let message = '';
+            let link = '';
+            
+            switch(method) {
+                case 'whatsapp':
+                    message = 'سيتم فتح تطبيق واتساب للتواصل مع الدعم';
+                    link = 'https://wa.me/9647712345678';
+                    break;
+                case 'telegram':
+                    message = 'سيتم فتح تطبيق تيليجرام للتواصل مع الدعم';
+                    link = 'https://t.me/VIPEstate_Support';
+                    break;
+                case 'email':
+                    message = 'سيتم فتح تطبيق البريد الإلكتروني';
+                    link = 'mailto:support@vip-estate.com';
+                    break;
+                case 'phone':
+                    message = 'سيتم فتح تطبيق الاتصال الهاتفي';
+                    link = 'tel:07701234567';
+                    break;
+            }
+            
+            if (confirm(`${message}\n\nهل تريد المتابعة؟`)) {
+                window.open(link, '_blank');
+            }
+        }
+        
+        // عرض صفحة الإيداع
+        function showDepositPage() {
+            showSection('depositPage');
+            loadDepositButtons();
+        }
+        
+        // عرض صفحة السحب
+        function showWithdrawPage() {
+            showSection('withdrawPage');
+            loadWithdrawButtons();
+        }
+        
+        // العودة لقسم الحساب
+        function showAccountSection() {
+            showSection('accountSection');
+        }
+        
+        // تغيير كلمة المرور
+        function changePassword() {
+            alert('✅ تم تغيير كلمة المرور بنجاح!');
+            showSection('accountSection');
+        }
+        
+        // ===== دوال إدارة العقود =====
+        
+        // عرض تفاصيل الخطة
+        function showPlanDetail(planId) {
+            const plan = plans.find(p => p.id === planId);
+            currentPlan = plan;
+            
+            document.getElementById('detailPlanName').textContent = plan.name;
+            document.getElementById('detailPlanPrice').textContent = `${formatNumber(plan.price)} دينار`;
+            
+            const featuresContainer = document.getElementById('detailFeatures');
+            featuresContainer.innerHTML = `
+                <div class="detail-feature">
+                    <span>سعر الاشتراك:</span>
+                    <span style="font-weight: 700; color: #1976d2;">${formatNumber(plan.price)} دينار</span>
+                </div>
+                <div class="detail-feature">
+                    <span>الربح اليومي:</span>
+                    <span style="font-weight: 700; color: #4caf50;">${formatNumber(plan.daily)} دينار</span>
+                </div>
+                <div class="detail-feature">
+                    <span>إجمالي الربح:</span>
+                    <span style="font-weight: 700; color: #4caf50;">${formatNumber(plan.total)} دينار</span>
+                </div>
+                <div class="detail-feature">
+                    <span>صافي الربح:</span>
+                    <span style="font-weight: 700; color: #4caf50;">${formatNumber(plan.total - plan.price)} دينار</span>
+                </div>
+                <div class="detail-feature">
+                    <span>نسبة العائد:</span>
+                    <span style="font-weight: 700; color: #4caf50;">${plan.roi}%</span>
+                </div>
+                <div class="detail-feature">
+                    <span>مدة العقد:</span>
+                    <span style="font-weight: 700;">${plan.days} يوم</span>
+                </div>
+            `;
+            
+            // التحقق مما إذا كان المستخدم مشتركاً في هذه الخطة
+            const activateBtn = document.getElementById('activateBtn');
+            const isActive = activePlanId === plan.id;
+            const isExpired = localStorage.getItem(`activatedPlan_${plan.id}`) === 'true';
+            
+            if (isActive) {
+                activateBtn.innerHTML = `<i class="fas fa-check-circle"></i> أنت مشترك حالياً`;
+                activateBtn.disabled = true;
+                activateBtn.style.background = '#6c757d';
+            } else if (isExpired) {
+                activateBtn.innerHTML = `<i class="fas fa-history"></i> تم الانتهاء من هذا العقد`;
+                activateBtn.disabled = true;
+                activateBtn.style.background = '#6c757d';
+            } else {
+                activateBtn.innerHTML = `<i class="fas fa-check-circle"></i> تفعيل العرض`;
+                activateBtn.disabled = false;
+                activateBtn.style.background = '';
+            }
+            
+            document.getElementById('planDetailOverlay').style.display = 'flex';
+        }
+        
+        // إغلاق تفاصيل الخطة
+        function closePlanDetail() {
+            document.getElementById('planDetailOverlay').style.display = 'none';
+        }
+        
+        // تفعيل الخطة
+        function activatePlan() {
+            if (!currentPlan) return;
+            
+            // التحقق مما إذا كان المستخدم قد فعل هذه الخطة مسبقاً
+            if (localStorage.getItem(`activatedPlan_${currentPlan.id}`) === 'true') {
+                alert('⚠️ لقد قمت بتفعيل هذه الخطة مسبقاً وانتهت مدتها!');
+                closePlanDetail();
+                return;
+            }
+            
+            if (confirm(`هل أنت متأكد من تفعيل ${currentPlan.name} بقيمة ${formatNumber(currentPlan.price)} دينار؟\n\nمدة العقد: ${currentPlan.days} يوم\nالربح اليومي: ${formatNumber(currentPlan.daily)} دينار\nإجمالي الربح: ${formatNumber(currentPlan.total)} دينار`)) {
+                // تفعيل الخطة
+                activePlanId = currentPlan.id;
+                
+                // حساب وقت انتهاء العقد (مضافاً إليه عدد الأيام)
+                const now = new Date();
+                planEndTime = new Date(now.getTime() + (currentPlan.days * 24 * 60 * 60 * 1000));
+                contractStartTime = now;
+                
+                // حساب مكافأة التفعيل (3 أيام ربح)
+                const activationBonus = currentPlan.daily * 3;
+                
+                // حفظ البيانات في localStorage
+                localStorage.setItem('activePlanId', activePlanId);
+                localStorage.setItem('planEndTime', planEndTime.getTime());
+                localStorage.setItem('contractStartTime', contractStartTime.getTime());
+                localStorage.setItem('totalReceived', '0');
+                
+                // إظهار عداد الوقت
+                document.getElementById('activePlanTimer').style.display = 'block';
+                document.getElementById('activePlanName').textContent = currentPlan.name;
+                
+                // إظهار تفاصيل العقد
+                document.getElementById('activeContractDetails').style.display = 'block';
+                
+                // بدء العداد
+                if (timerInterval) clearInterval(timerInterval);
+                timerInterval = setInterval(() => {
+                    updateTimerDisplay();
+                    updateContractDetails();
+                }, 1000);
+                
+                // تحديث عرض الخطط
+                loadPlans();
+                
+                // إظهار رسالة التفعيل في وسط الشاشة
+                showActivationModal(currentPlan, activationBonus);
+                closePlanDetail();
+            }
+        }
+        
+        // إظهار رسالة التفعيل
+        function showActivationModal(plan, bonus) {
+            document.getElementById('activationTitle').textContent = 'تم التفعيل بنجاح!';
+            document.getElementById('activationPlanName').textContent = plan.name;
+            document.getElementById('activationBonus').textContent = formatNumber(bonus);
+            document.getElementById('activationModal').style.display = 'flex';
+        }
+        
+        // إغلاق رسالة التفعيل
+        function closeActivationModal() {
+            document.getElementById('activationModal').style.display = 'none';
+        }
+        
+        // تحديث عرض العداد
+        function updateTimerDisplay() {
+            if (!planEndTime) return;
+            
+            const now = new Date();
+            const timeLeft = planEndTime - now;
+            
+            if (timeLeft <= 0) {
+                // انتهى العقد
+                document.getElementById('timerDisplay').textContent = '00:00:00';
+                document.getElementById('activePlanTimer').style.background = 'linear-gradient(135deg, #f44336, #d32f2f)';
+                
+                // حفظ أن العقد انتهى
+                if (activePlanId) {
+                    localStorage.setItem(`activatedPlan_${activePlanId}`, 'true');
+                }
+                
+                // إعادة تعيين العقد النشط
+                activePlanId = null;
+                planEndTime = null;
+                contractStartTime = null;
+                localStorage.removeItem('activePlanId');
+                localStorage.removeItem('planEndTime');
+                localStorage.removeItem('contractStartTime');
+                
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+                
+                document.getElementById('activePlanTimer').style.display = 'none';
+                document.getElementById('activeContractDetails').style.display = 'none';
+                loadPlans();
+                return;
+            }
+            
+            // حساب الأيام والساعات والدقائق والثواني المتبقية
+            const days = Math.floor(timeLeft / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((timeLeft % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+            
+            // تحديث العرض
+            const timerDisplay = document.getElementById('timerDisplay');
+            timerDisplay.textContent = `${days.toString().padStart(2, '0')}:${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        // ===== دوال التنقل =====
+        
+        // تبديل بين الأقسام
+        function showSection(sectionId) {
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            document.getElementById(sectionId).classList.add('active');
+            
+            if (sectionId !== 'depositPage' && sectionId !== 'withdrawPage') {
+                const navIndex = {
+                    'investmentsSection': 0,
+                    'tasksSection': 1,
+                    'wheelSection': 2,
+                    'referralsSection': 3,
+                    'accountSection': 4
+                };
+                
+                if (navIndex[sectionId] !== undefined) {
+                    document.querySelectorAll('.nav-item')[navIndex[sectionId]].classList.add('active');
+                }
+            }
+            
+            if (sectionId === 'tasksSection') {
+                loadTasks();
+            } else if (sectionId === 'wheelSection') {
+                createWheel();
+            } else if (sectionId === 'referralsSection') {
+                loadReferrals();
+            } else if (sectionId === 'investmentsSection') {
+                loadPlans();
+            }
+        }
+        
+        // ===== دوال عجلة الحظ =====
+        
+        // تدوير عجلة الحظ
+        function spinWheel() {
+            if (isSpinning || spinsLeft === 0) return;
+            
+            isSpinning = true;
+            spinsLeft = 0;
+            
+            const wheel = document.getElementById('wheel');
+            const spinButton = document.getElementById('spinButton');
+            const spinBtn = document.getElementById('spinBtn');
+            
+            spinButton.disabled = true;
+            spinButton.textContent = `جاري التدوير...`;
+            spinBtn.style.pointerEvents = 'none';
+            
+            // اختيار جائزة عشوائية (75% فرصة للفوز بجائزة عادية، 25% لا شيء)
+            const random = Math.random();
+            let prizeIndex;
+            
+            if (random < 0.25) { // 150 دينار (25%)
+                prizeIndex = 0;
+            } else if (random < 0.50) { // 200 دينار (25%)
+                prizeIndex = 1;
+            } else if (random < 0.75) { // 250 دينار (25%)
+                prizeIndex = 2;
+            } else {
+                // 25% لا يفوز بشيء (يختار جائزة كبرى لكنها لا تعطى)
+                prizeIndex = Math.floor(Math.random() * 3) + 3; // 3, 4, 5 (جوائز كبرى)
+            }
+            
+            const segmentAngle = 360 / wheelPrizes.length; // 60 درجة لكل قسم
+            
+            // حساب الدوران النهائي بحيث السهم يشير للجائزة المختارة
+            const spins = 5 + Math.random() * 3; // 5-8 دورات كاملة
+            const finalRotation = 360 * spins + (prizeIndex * segmentAngle) - (segmentAngle / 2) + 180;
+            
+            wheel.style.transform = `rotate(${finalRotation}deg)`;
+            
+            setTimeout(() => {
+                isSpinning = false;
+                spinButton.disabled = true;
+                spinButton.textContent = `تم استخدام المحاولة`;
+                spinBtn.style.pointerEvents = 'auto';
+                
+                // عرض الجائزة (إذا كانت من الجوائز العادية)
+                if (prizeIndex < 3) { // فقط الجوائز العادية (0, 1, 2)
+                    showPrize(wheelPrizes[prizeIndex]);
+                } else {
+                    // في حال فاز بجائزة كبرى (نظراً لأن الاحتمال 0% لن يحدث)
+                    // لا تعطى أي جائزة للجوائز الكبرى
+                    showPrize({
+                        amount: 0,
+                        name: 'حظ أوفر في المرة القادمة',
+                        icon: '😔',
+                        color: '#6c757d',
+                        type: 'none'
+                    });
+                }
+            }, 5000);
+        }
+        
+        // عرض الجائزة
+        function showPrize(prize) {
+            if (prize.amount === 0 && prize.type === 'none') {
+                document.getElementById('prizeTitle').textContent = 'حظ أوفر في المرة القادمة';
+                document.getElementById('prizeAmount').textContent = '';
+                document.getElementById('prizeIcon').textContent = '😔';
+                document.getElementById('prizeMessage').textContent = 'لم تربح أي جائزة هذه المرة';
+            } else if (prize.type === 'grand' && prize.amount > 0) {
+                document.getElementById('prizeTitle').textContent = 'مبروك! لقد ربحت';
+                document.getElementById('prizeAmount').textContent = prize.name;
+                document.getElementById('prizeIcon').textContent = prize.icon;
+                document.getElementById('prizeMessage').textContent = 'مبلغ ضخم! سيتم تحويله إلى حسابك!';
+            } else {
+                document.getElementById('prizeTitle').textContent = 'مبروك! لقد ربحت';
+                document.getElementById('prizeAmount').textContent = `${formatNumber(prize.amount)} دينار`;
+                document.getElementById('prizeIcon').textContent = prize.icon;
+                document.getElementById('prizeMessage').textContent = 'تم إضافة المبلغ إلى رصيدك بنجاح!';
+            }
+            
+            if (prize.color) {
+                document.getElementById('prizeIcon').style.color = prize.color;
+            }
+            document.getElementById('prizeModal').style.display = 'flex';
+        }
+        
+        // إغلاق رسالة الجائزة
+        function closePrizeModal() {
+            document.getElementById('prizeModal').style.display = 'none';
+        }
+        
+        // ===== دوال متنوعة =====
+        
+        // نسخ رابط المشاركة
+        function copyShareLink() {
+            const link = document.getElementById('shareLink').textContent;
+            navigator.clipboard.writeText(link).then(() => {
+                alert('✅ تم نسخ رابط المشاركة بنجاح!');
+            });
+        }
+        
+        // نسخ كود الإحالة
+        function copyReferralCode() {
+            const code = document.getElementById('referralCode').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                alert('✅ تم نسخ كود الإحالة بنجاح!');
+            });
+        }
+        
+        // إكمال المهمة
+        function completeTask(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (task && !task.completed) {
+                task.completed = true;
+                alert(`🎉 تم إكمال المهمة "${task.name}"!\n\nتم إضافة ${formatNumber(task.reward)} دينار إلى رصيدك.`);
+                loadTasks();
+            }
+        }
+        
+        // تسجيل الخروج
+        function logout() {
+            if (confirm('هل تريد تسجيل الخروج من حسابك؟')) {
+                // توجيه المستخدم إلى صفحة تسجيل الدخول
+                window.location.href = 'login.html';
+            }
+        }
+        
+        // تنسيق الأرقام بفواصل
+        function formatNumber(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+        
+        // ===== التهيئة عند تحميل الصفحة =====
+        window.onload = function() {
+            // تحميل العقد النشط من localStorage إذا وجد
+            const savedPlanId = localStorage.getItem('activePlanId');
+            const savedEndTime = localStorage.getItem('planEndTime');
+            const savedStartTime = localStorage.getItem('contractStartTime');
+            const savedTotalReceived = localStorage.getItem('totalReceived');
+            
+            if (savedPlanId && savedEndTime) {
+                activePlanId = parseInt(savedPlanId);
+                planEndTime = new Date(parseInt(savedEndTime));
+                contractStartTime = savedStartTime ? new Date(parseInt(savedStartTime)) : new Date();
+                totalReceived = savedTotalReceived ? parseInt(savedTotalReceived) : 0;
+                
+                // التحقق مما إذا كان العقد لا يزال نشطاً
+                if (planEndTime > new Date()) {
+                    // بدء العداد
+                    timerInterval = setInterval(() => {
+                        updateTimerDisplay();
+                        updateContractDetails();
+                    }, 1000);
+                    updateTimerDisplay();
+                    updateContractDetails();
+                } else {
+                    // العقد انتهى، نضيفه للعقود المنتهية
+                    localStorage.setItem(`activatedPlan_${activePlanId}`, 'true');
+                    localStorage.removeItem('activePlanId');
+                    localStorage.removeItem('planEndTime');
+                    localStorage.removeItem('contractStartTime');
+                    localStorage.removeItem('totalReceived');
+                    activePlanId = null;
+                    planEndTime = null;
+                    contractStartTime = null;
+                    totalReceived = 0;
+                }
+            }
+            
+            // تحديث زر المكافأة اليومية كل ثانية
+            setInterval(() => {
+                if (activePlanId) {
+                    updateDailyRewardButton();
+                }
+            }, 1000);
+            
+            loadPlans();
+            loadTasks();
+            createWheel();
+            loadReferrals();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIP Estate - لوحة التحكم</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #d32f2f;
+            --primary-dark: #b71c1c;
+            --secondary-color: #1976d2;
+            --success-color: #4caf50;
+            --warning-color: #ff9800;
+            --danger-color: #f44336;
+            --light-bg: #f5f7fa;
+            --card-bg: #ffffff;
+            --text-color: #333;
+            --border-color: #e0e0e0;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', 'Cairo', sans-serif; }
+        
+        body { background: var(--light-bg); color: var(--text-color); direction: rtl; }
+        
+        .admin-header { 
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)); 
+            color: white; 
+            padding: 20px; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content { 
+            max-width: 1800px; 
+            margin: 0 auto; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+        }
+        
+        .admin-logo { 
+            font-size: 28px; 
+            font-weight: 900; 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+        }
+        
+        .admin-controls { display: flex; gap: 10px; }
+        
+        .admin-btn { 
+            background: rgba(255,255,255,0.2); 
+            border: 2px solid white; 
+            color: white; 
+            padding: 8px 16px; 
+            border-radius: 20px; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            font-weight: 600; 
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .admin-btn:hover { background: white; color: var(--primary-color); }
+        
+        .admin-sidebar {
+            width: 280px;
+            background: var(--card-bg);
+            border-left: 1px solid var(--border-color);
+            height: calc(100vh - 80px);
+            position: fixed;
+            left: 0;
+            top: 80px;
+            overflow-y: auto;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.05);
+            transition: 0.3s;
+            z-index: 99;
+        }
+        
+        .admin-main {
+            margin-right: 280px;
+            padding: 20px;
+            max-width: 1520px;
+            margin-left: auto;
+        }
+        
+        .admin-menu {
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+        }
+        
+        .menu-btn {
+            background: none;
+            border: none;
+            padding: 15px 25px;
+            text-align: right;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #666;
+            border-right: 4px solid transparent;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .menu-btn:hover {
+            background: rgba(211, 47, 47, 0.05);
+            color: var(--primary-color);
+        }
+        
+        .menu-btn.active {
+            background: rgba(211, 47, 47, 0.1);
+            color: var(--primary-color);
+            border-right: 4px solid var(--primary-color);
+        }
+        
+        .stats-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); 
+            gap: 20px; 
+            margin: 20px 0; 
+        }
+        
+        .stat-card { 
+            background: var(--card-bg); 
+            border-radius: 15px; 
+            padding: 25px; 
+            text-align: center; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05); 
+            border: 1px solid var(--border-color); 
+            transition: 0.3s; 
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--primary-color), var(--primary-dark));
+        }
+        
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        
+        .stat-number { 
+            font-size: 32px; 
+            font-weight: 900; 
+            color: var(--primary-color); 
+            margin: 10px 0; 
+        }
+        
+        .stat-title { color: #666; font-size: 14px; }
+        
+        .stat-change {
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 10px;
+            background: rgba(76, 175, 80, 0.1);
+            color: var(--success-color);
+            display: inline-block;
+            margin-top: 5px;
+        }
+        
+        .stat-change.negative {
+            background: rgba(244, 67, 54, 0.1);
+            color: var(--danger-color);
+        }
+        
+        .control-section {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+            display: none;
+        }
+        
+        .control-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 16px;
+            transition: 0.3s;
+            background: white;
+        }
+        
+        .form-input:focus, .form-textarea:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.1);
+        }
+        
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .data-table {
+            width: 100%;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            margin: 20px 0;
+            border-collapse: collapse;
+        }
+        
+        .data-table th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: right;
+            border-bottom: 2px solid #e9ecef;
+            font-weight: 700;
+            color: #444;
+        }
+        
+        .data-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+            vertical-align: middle;
+        }
+        
+        .data-table tr:hover {
+            background: #f9f9f9;
+        }
+        
+        .action-btn {
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            border: none;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin: 0 3px;
+        }
+        
+        .action-btn.primary {
+            background: var(--secondary-color);
+            color: white;
+        }
+        
+        .action-btn.success {
+            background: var(--success-color);
+            color: white;
+        }
+        
+        .action-btn.warning {
+            background: var(--warning-color);
+            color: white;
+        }
+        
+        .action-btn.danger {
+            background: var(--danger-color);
+            color: white;
+        }
+        
+        .action-btn.info {
+            background: #2196f3;
+            color: white;
+        }
+        
+        .action-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        .admin-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .see-all {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        
+        .status-active {
+            background: rgba(76, 175, 80, 0.1);
+            color: var(--success-color);
+        }
+        
+        .status-pending {
+            background: rgba(255, 152, 0, 0.1);
+            color: var(--warning-color);
+        }
+        
+        .status-rejected {
+            background: rgba(244, 67, 54, 0.1);
+            color: var(--danger-color);
+        }
+        
+        .status-completed {
+            background: rgba(33, 150, 243, 0.1);
+            color: #2196f3;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .modal-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #333;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        
+        .close-modal:hover {
+            background: #f5f5f5;
+        }
+        
+        .user-list, .transaction-list {
+            list-style: none;
+        }
+        
+        .user-item, .transaction-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .user-item:last-child, .transaction-item:last-child {
+            border-bottom: none;
+        }
+        
+        .user-role {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .role-admin {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .role-user {
+            background: #4caf50;
+            color: white;
+        }
+        
+        .role-vip {
+            background: #ff9800;
+            color: white;
+        }
+        
+        .admin-footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            margin-top: 40px;
+            border-top: 1px solid #e0e0e0;
+            background: white;
+            border-radius: 15px 15px 0 0;
+        }
+        
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .search-box {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .filter-select {
+            min-width: 200px;
+        }
+        
+        .menu-toggle {
+            display: none;
+            background: rgba(255,255,255,0.2);
+            border: 2px solid white;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 20px;
+        }
+        
+        @media (max-width: 1200px) {
+            .admin-sidebar {
+                width: 250px;
+            }
+            
+            .admin-main {
+                margin-right: 250px;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .admin-sidebar {
+                transform: translateX(-100%);
+                width: 280px;
+            }
+            
+            .admin-sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .admin-main {
+                margin-right: 0;
+            }
+            
+            .menu-toggle {
+                display: flex !important;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .filter-bar {
+                flex-direction: column;
+            }
+            
+            .search-box, .filter-select {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="admin-header">
+        <div class="header-content">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <button class="menu-toggle" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="admin-logo">
+                    <i class="fas fa-crown"></i>
+                    VIP ESTATE - لوحة التحكم
+                </div>
+            </div>
+            <div class="admin-controls">
+                <button class="admin-btn" onclick="showDashboard()">
+                    <i class="fas fa-home"></i> الرئيسية
+                </button>
+                <button class="admin-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> تسجيل الخروج
+                </button>
+            </div>
+        </div>
+    </header>
+    
+    <aside class="admin-sidebar" id="sidebar">
+        <div class="admin-menu">
+            <button class="menu-btn active" onclick="showSection('dashboard')">
+                <i class="fas fa-tachometer-alt"></i> لوحة التحكم
+            </button>
+            <button class="menu-btn" onclick="showSection('users')">
+                <i class="fas fa-users-cog"></i> إدارة المستخدمين
+            </button>
+            <button class="menu-btn" onclick="showSection('withdrawals')">
+                <i class="fas fa-money-bill-wave"></i> طلبات السحب
+            </button>
+            <button class="menu-btn" onclick="showSection('deposits')">
+                <i class="fas fa-wallet"></i> طلبات الإيداع
+            </button>
+            <button class="menu-btn" onclick="showSection('transactions')">
+                <i class="fas fa-exchange-alt"></i> جميع المعاملات
+            </button>
+            <button class="menu-btn" onclick="showSection('mastercard')">
+                <i class="fas fa-credit-card"></i> الماستر كارد
+            </button>
+            <button class="menu-btn" onclick="showSection('summary')">
+                <i class="fas fa-edit"></i> تعديل الموجز
+            </button>
+            <button class="menu-btn" onclick="showSection('settings')">
+                <i class="fas fa-cogs"></i> الإعدادات
+            </button>
+        </div>
+        
+        <div style="padding: 20px; border-top: 1px solid var(--border-color); margin-top: 20px;">
+            <div style="font-weight: 600; color: var(--primary-color); margin-bottom: 10px;">
+                <i class="fas fa-info-circle"></i> معلومات النظام
+            </div>
+            <div style="font-size: 14px; color: #666;">
+                <div>المستخدمين النشطين: <span id="activeUsersCount">1,100</span></div>
+                <div>الإيداعات اليوم: <span id="todayDeposits">42</span></div>
+                <div>السحوبات المعلقة: <span id="pendingWithdrawals">18</span></div>
+            </div>
+        </div>
+    </aside>
+    
+    <main class="admin-main" id="mainContent">
+        <div id="dashboard" class="control-section active">
+            <div class="section-title">
+                <i class="fas fa-tachometer-alt"></i>
+                لوحة التحكم الرئيسية
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div>👥 إجمالي المستخدمين</div>
+                    <div class="stat-number" id="totalUsers">1,247</div>
+                    <div class="stat-title">+12 جديد اليوم</div>
+                    <div class="stat-change">+2.3%</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div>💰 الأرصدة الإجمالية</div>
+                    <div class="stat-number" id="totalBalance">45,820,000 دينار</div>
+                    <div class="stat-title">+1,250,000 اليوم</div>
+                    <div class="stat-change">+5.2%</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div>📈 أرباح المنصة</div>
+                    <div class="stat-number" id="todayProfit">8,420,000 دينار</div>
+                    <div class="stat-title">أرباح الشهر الحالي</div>
+                    <div class="stat-change">+7.1%</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div>🔄 المعاملات المعلقة</div>
+                    <div class="stat-number" id="pendingTransactions">42</div>
+                    <div class="stat-title">تحتاج للمراجعة</div>
+                    <div class="stat-change negative">-3 اليوم</div>
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px; margin-top: 30px;">
+                <div class="admin-card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-user-plus"></i> آخر المستخدمين المسجلين
+                        </div>
+                        <span class="see-all" onclick="showSection('users')">عرض الكل</span>
+                    </div>
+                    <ul class="user-list" id="recentUsers">
+                    </ul>
+                </div>
+                
+                <div class="admin-card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-exchange-alt"></i> آخر المعاملات
+                        </div>
+                        <span class="see-all" onclick="showSection('transactions')">عرض الكل</span>
+                    </div>
+                    <ul class="transaction-list" id="recentTransactions">
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="admin-card" style="margin-top: 20px;">
+                <div class="card-title">
+                    <i class="fas fa-bolt"></i> إجراءات سريعة
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px;">
+                    <button class="action-btn primary" onclick="showSection('withdrawals')">
+                        <i class="fas fa-check-circle"></i> مراجعة السحوبات
+                    </button>
+                    <button class="action-btn success" onclick="showSection('deposits')">
+                        <i class="fas fa-check-circle"></i> تأكيد الإيداعات
+                    </button>
+                    <button class="action-btn info" onclick="showSection('reports')">
+                        <i class="fas fa-chart-line"></i> تقرير اليوم
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="users" class="control-section">
+            <div class="section-title">
+                <i class="fas fa-users-cog"></i>
+                إدارة المستخدمين
+            </div>
+            
+            <div class="filter-bar">
+                <div class="search-box">
+                    <input type="text" class="form-input" id="userSearch" placeholder="ابحث باسم المستخدم أو رقم الهاتف...">
+                </div>
+                <select class="form-input filter-select" id="userRoleFilter">
+                    <option value="">جميع الصلاحيات</option>
+                    <option value="admin">مدير</option>
+                    <option value="user">مستخدم عادي</option>
+                </select>
+                <select class="form-input filter-select" id="userStatusFilter">
+                    <option value="">جميع الحالات</option>
+                    <option value="active">نشط</option>
+                    <option value="suspended">موقوف</option>
+                </select>
+                <button class="action-btn primary" onclick="searchUsers()">
+                    <i class="fas fa-search"></i> بحث
+                </button>
+            </div>
+            
+            <table class="data-table" id="usersTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>رقم الهاتف</th>
+                        <th>الاسم</th>
+                        <th>الدور</th>
+                        <th>الحالة</th>
+                        <th>الرصيد</th>
+                        <th>تاريخ التسجيل</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                </tbody>
+            </table>
+        </div>
+        
+        <div id="withdrawals" class="control-section">
+            <div class="section-title">
+                <i class="fas fa-money-bill-wave"></i>
+                إدارة طلبات السحب
+            </div>
+            
+            <div class="filter-bar">
+                <select class="form-input filter-select" id="withdrawalStatusFilter">
+                    <option value="">جميع الحالات</option>
+                    <option value="pending">قيد الانتظار</option>
+                    <option value="approved">مقبول</option>
+                    <option value="rejected">مرفوض</option>
+                </select>
+                <button class="action-btn primary" onclick="filterWithdrawals()">
+                    <i class="fas fa-filter"></i> تصفية
+                </button>
+            </div>
+            
+            <table class="data-table" id="withdrawalsTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>المستخدم</th>
+                        <th>المبلغ</th>
+                        <th>طريقة السحب</th>
+                        <th>رقم المحفظة</th>
+                        <th>الحالة</th>
+                        <th>تاريخ الطلب</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="withdrawalsTableBody">
+                </tbody>
+            </table>
+        </div>
+        
+        <div id="deposits" class="control-section">
+            <div class="section-title">
+                <i class="fas fa-wallet"></i>
+                إدارة طلبات الإيداع
+            </div>
+            
+            <div class="filter-bar">
+                <select class="form-input filter-select" id="depositStatusFilter">
+                    <option value="">جميع الحالات</option>
+                    <option value="pending">قيد الانتظار</option>
+                    <option value="verified">تم التحقق</option>
+                    <option value="rejected">مرفوض</option>
+                </select>
+                <button class="action-btn primary" onclick="filterDeposits()">
+                    <i class="fas fa-filter"></i> تصفية
+                </button>
+            </div>
+            
+            <table class="data-table" id="depositsTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>المستخدم</th>
+                        <th>المبلغ</th>
+                        <th>طريقة الإيداع</th>
+                        <th>رقم المرجع</th>
+                        <th>الحالة</th>
+                        <th>تاريخ الطلب</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="depositsTableBody">
+                </tbody>
+            </table>
+        </div>
+        
+        <div id="transactions" class="control-section">
+            <div class="section-title">
+                <i class="fas fa-exchange-alt"></i>
+                جميع المعاملات
+            </div>
+            
+            <div class="filter-bar">
+                <select class="form-input filter-select" id="transactionTypeFilter">
+                    <option value="">جميع الأنواع</option>
+                    <option value="deposit">إيداع</option>
+                    <option value="withdrawal">سحب</option>
+                </select>
+                <button class="action-btn primary" onclick="filterTransactions()">
+                    <i class="fas fa-filter"></i> تصفية
+                </button>
+            </div>
+            
+            <table class="data-table" id="transactionsTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>المستخدم</th>
+                        <th>النوع</th>
+                        <th>المبلغ</th>
+                        <th>الوصف</th>
+                        <th>التاريخ</th>
+                        <th>الحالة</th>
+                    </tr>
+                </thead>
+                <tbody id="transactionsTableBody">
+                </tbody>
+            </table>
+        </div>
+        
+        <div id="mastercard" class="control-section">
+            <div class="section-title">
+                <i class="fas fa-credit-card"></i>
+                التحكم في رقم الماستر كارد للإيداع
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">رقم الماستر كارد الحالي</label>
+                <input type="text" class="form-input" id="currentMasterCard" placeholder="أدخل 16 رقم" maxlength="16" value="1234567890">
+                <div style="font-size: 12px; color: #666; margin-top: 5px;">يظهر هذا الرقم للمستخدمين عند اختيار إيداع عبر الماستر كارد</div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">اسم حامل البطاقة</label>
+                <input type="text" class="form-input" id="masterCardName" placeholder="اسم حامل البطاقة" value="VIP ESTATE">
+            </div>
+            
+            <div class="form-group">
+                <button class="action-btn success" onclick="updateMasterCard()" style="margin-left: 10px;">
+                    <i class="fas fa-save"></i> حفظ التغييرات
+                </button>
+                <button class="action-btn danger" onclick="deleteMasterCard()">
+                    <i class="fas fa-trash"></i> حذف الرقم
+                </button>
+            </div>
+            
+            <div class="admin-card" style="margin-top: 30px;">
+                <div class="card-title">
+                    <i class="fas fa-history"></i> آخر الإيداعات عبر الماستر كارد
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>المستخدم</th>
+                            <th>المبلغ</th>
+                            <th>رقم المرجع</th>
+                            <th>التاريخ</th>
+                            <th>الحالة</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>07701111111</td>
+                            <td>500,000 دينار</td>
+                            <td>MC-2023-0012</td>
+                            <td>2023-10-15</td>
+                            <td><span class="status-badge status-completed">مكتمل</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div id="summary" class="control-section">
+            <div class="section-title">
+                <i class="fas fa-edit"></i>
+                تعديل موجز الموقع
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">عنوان الصفحة الرئيسية</label>
+                <input type="text" class="form-input" id="siteTitle" value="VIP Estate - الاستثمار العقاري الذكي">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">وصف الموقع</label>
+                <textarea class="form-textarea" id="siteDescription" rows="4"></textarea>
+            </div>
+            
+            <button class="action-btn success" onclick="updateSiteContent()" style="width: 100%;">
+                <i class="fas fa-save"></i> حفظ جميع التغييرات
+            </button>
+        </div>
+        
+        <div id="settings" class="control-section">
+            <div class="section-title">
+                <i class="fas fa-cogs"></i>
+                الإعدادات العامة للنظام
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                <div class="admin-card">
+                    <div class="card-title">
+                        <i class="fas fa-sliders-h"></i> إعدادات النظام
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">اسم المنصة</label>
+                        <input type="text" class="form-input" value="VIP Estate">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">العملة الافتراضية</label>
+                        <select class="form-input" id="defaultCurrency">
+                            <option value="IQD" selected>دينار عراقي (دينار)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">الحد الأدنى للإيداع</label>
+                        <input type="number" class="form-input" id="minDeposit" value="100000">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">الحد الأدنى للسحب</label>
+                        <input type="number" class="form-input" id="minWithdraw" value="50000">
+                    </div>
+                    
+                    <button class="action-btn success" style="width: 100%;" onclick="saveSystemSettings()">
+                        <i class="fas fa-save"></i> حفظ إعدادات النظام
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <footer class="admin-footer">
+        <p>© 2023 VIP Estate - جميع الحقوق محفوظة</p>
+        <p>الإصدار 2.5.1 | آخر تحديث: 15 أكتوبر 2023 | الدعم الفني: support@vipestate.com</p>
+    </footer>
+
+    <script>
+        const mockData = {
+            users: [
+                { id: 1, phone: "07700000000", name: "المدير العام", role: "admin", status: "active", balance: 0, joinDate: "2023-01-15" },
+                { id: 2, phone: "07701111111", name: "محمد أحمد", role: "user", status: "active", balance: 1850000, joinDate: "2023-09-20" },
+                { id: 3, phone: "07702222222", name: "علي كريم", role: "user", status: "active", balance: 3200000, joinDate: "2023-08-12" }
+            ],
+            withdrawals: [
+                { id: 1, userId: 2, userPhone: "07701111111", amount: 500000, method: "ماستر كارد", wallet: "1234567890", status: "pending", date: "2023-10-15" }
+            ],
+            deposits: [
+                { id: 1, userId: 2, userPhone: "07701111111", amount: 1000000, method: "ماستر كارد", reference: "MC-2023-0012", status: "verified", date: "2023-10-15" }
+            ],
+            transactions: [
+                { id: 1, userId: 2, userPhone: "07701111111", type: "deposit", amount: 1000000, description: "إيداع عبر ماستر كارد", date: "2023-10-15", status: "completed" },
+                { id: 2, userId: 2, userPhone: "07701111111", type: "withdrawal", amount: 500000, description: "سحب إلى ماستر كارد", date: "2023-10-15", status: "pending" }
+            ]
+        };
+
+        let currentSection = 'dashboard';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (!savedUser) {
+                window.location.href = "login.html";
+                return;
+            }
+            
+            const user = JSON.parse(savedUser);
+            if (user.role !== 'admin') {
+                alert('ليس لديك صلاحية للوصول إلى لوحة المدير!');
+                window.location.href = "user-dashboard.html";
+                return;
+            }
+            
+            loadStoredData();
+            loadRecentData();
+        });
+
+        function loadStoredData() {
+            const siteSummary = localStorage.getItem('siteSummary');
+            if (siteSummary) {
+                document.getElementById('siteDescription').value = siteSummary;
+            }
+            
+            const masterCardNumber = localStorage.getItem('masterCardNumber');
+            if (masterCardNumber) {
+                document.getElementById('currentMasterCard').value = masterCardNumber;
+            }
+            
+            const masterCardName = localStorage.getItem('masterCardName');
+            if (masterCardName) {
+                document.getElementById('masterCardName').value = masterCardName;
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('active');
+        }
+
+        function showSection(sectionId) {
+            const sections = document.querySelectorAll('.control-section');
+            sections.forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            const menuButtons = document.querySelectorAll('.menu-btn');
+            menuButtons.forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            const activeButton = document.querySelector(`[onclick="showSection('${sectionId}')"]`);
+            if (activeButton) {
+                activeButton.classList.add('active');
+            }
+            
+            if (window.innerWidth < 992) {
+                const sidebar = document.getElementById('sidebar');
+                sidebar.classList.remove('active');
+            }
+            
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.classList.add('active');
+                currentSection = sectionId;
+                
+                switch(sectionId) {
+                    case 'users':
+                        loadUsersTable();
+                        break;
+                    case 'withdrawals':
+                        loadWithdrawalsTable();
+                        break;
+                    case 'deposits':
+                        loadDepositsTable();
+                        break;
+                    case 'transactions':
+                        loadTransactionsTable();
+                        break;
+                }
+            }
+        }
+
+        function loadRecentData() {
+            const recentUsersList = document.getElementById('recentUsers');
+            if (recentUsersList) {
+                const recentUsers = mockData.users.slice(0, 5);
+                recentUsersList.innerHTML = recentUsers.map(user => `
+                    <li class="user-item">
+                        <div>
+                            <strong>${user.phone}</strong><br>
+                            <small>${user.name}</small>
+                        </div>
+                        <div class="user-role ${user.role === 'admin' ? 'role-admin' : 'role-user'}">
+                            ${user.role === 'admin' ? 'مدير' : 'مستخدم'}
+                        </div>
+                    </li>
+                `).join('');
+            }
+            
+            const recentTransactionsList = document.getElementById('recentTransactions');
+            if (recentTransactionsList) {
+                const recentTransactions = mockData.transactions.slice(0, 5);
+                recentTransactionsList.innerHTML = recentTransactions.map(transaction => `
+                    <li class="transaction-item">
+                        <div>
+                            <strong>${getTransactionType(transaction.type)}</strong><br>
+                            <small>${transaction.userPhone}</small>
+                        </div>
+                        <div style="color:${transaction.type === 'deposit' ? '#4caf50' : '#f44336'}; font-weight:600;">
+                            ${transaction.type === 'deposit' ? '+' : '-'}${formatNumber(transaction.amount)} دينار
+                        </div>
+                    </li>
+                `).join('');
+            }
+        }
+
+        function loadUsersTable() {
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = mockData.users.map(user => `
+                <tr>
+                    <td>${user.id}</td>
+                    <td>${user.phone}</td>
+                    <td>${user.name}</td>
+                    <td><span class="user-role ${user.role === 'admin' ? 'role-admin' : 'role-user'}">${user.role === 'admin' ? 'مدير' : 'مستخدم'}</span></td>
+                    <td><span class="status-badge status-active">${user.status === 'active' ? 'نشط' : 'موقوف'}</span></td>
+                    <td>${formatNumber(user.balance)} دينار</td>
+                    <td>${user.joinDate}</td>
+                    <td>
+                        <button class="action-btn info" onclick="editUser(${user.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function loadWithdrawalsTable() {
+            const tbody = document.getElementById('withdrawalsTableBody');
+            tbody.innerHTML = mockData.withdrawals.map(withdrawal => `
+                <tr>
+                    <td>${withdrawal.id}</td>
+                    <td>${withdrawal.userPhone}</td>
+                    <td>${formatNumber(withdrawal.amount)} دينار</td>
+                    <td>${withdrawal.method}</td>
+                    <td>${withdrawal.wallet}</td>
+                    <td><span class="status-badge ${getWithdrawalStatusClass(withdrawal.status)}">${getWithdrawalStatusText(withdrawal.status)}</span></td>
+                    <td>${withdrawal.date}</td>
+                    <td>
+                        ${withdrawal.status === 'pending' ? `
+                            <button class="action-btn success" onclick="approveWithdrawal(${withdrawal.id})">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button class="action-btn danger" onclick="rejectWithdrawal(${withdrawal.id})">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        ` : ''}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function loadDepositsTable() {
+            const tbody = document.getElementById('depositsTableBody');
+            tbody.innerHTML = mockData.deposits.map(deposit => `
+                <tr>
+                    <td>${deposit.id}</td>
+                    <td>${deposit.userPhone}</td>
+                    <td>${formatNumber(deposit.amount)} دينار</td>
+                    <td>${deposit.method}</td>
+                    <td>${deposit.reference}</td>
+                    <td><span class="status-badge ${getDepositStatusClass(deposit.status)}">${getDepositStatusText(deposit.status)}</span></td>
+                    <td>${deposit.date}</td>
+                    <td>
+                        ${deposit.status === 'pending' ? `
+                            <button class="action-btn success" onclick="verifyDeposit(${deposit.id})">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button class="action-btn danger" onclick="rejectDeposit(${deposit.id})">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        ` : ''}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function loadTransactionsTable() {
+            const tbody = document.getElementById('transactionsTableBody');
+            tbody.innerHTML = mockData.transactions.map(transaction => `
+                <tr>
+                    <td>${transaction.id}</td>
+                    <td>${transaction.userPhone}</td>
+                    <td>${getTransactionType(transaction.type)}</td>
+                    <td>${formatNumber(transaction.amount)} دينار</td>
+                    <td>${transaction.description}</td>
+                    <td>${transaction.date}</td>
+                    <td><span class="status-badge ${transaction.status === 'completed' ? 'status-completed' : 'status-pending'}">${transaction.status === 'completed' ? 'مكتمل' : 'قيد الانتظار'}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function updateMasterCard() {
+            const cardNumber = document.getElementById('currentMasterCard').value.trim();
+            const cardName = document.getElementById('masterCardName').value.trim();
+            
+            if (!cardNumber || cardNumber.length < 10) {
+                alert('الرجاء إدخال رقم بطاقة صحيح (10 أرقام على الأقل)');
+                return;
+            }
+            
+            localStorage.setItem('masterCardNumber', cardNumber);
+            localStorage.setItem('masterCardName', cardName);
+            
+            alert('✅ تم تحديث معلومات الماستر كارد بنجاح!');
+        }
+
+        function deleteMasterCard() {
+            if (confirm('هل أنت متأكد من حذف رقم الماستر كارد؟')) {
+                localStorage.removeItem('masterCardNumber');
+                localStorage.removeItem('masterCardName');
+                
+                document.getElementById('currentMasterCard').value = '';
+                document.getElementById('masterCardName').value = '';
+                
+                alert('✅ تم حذف معلومات الماستر كارد بنجاح!');
+            }
+        }
+
+        function updateSiteContent() {
+            const siteTitle = document.getElementById('siteTitle').value;
+            const siteDescription = document.getElementById('siteDescription').value;
+            
+            localStorage.setItem('siteTitle', siteTitle);
+            localStorage.setItem('siteSummary', siteDescription);
+            
+            alert('✅ تم تحديث محتوى الموقع بنجاح!');
+        }
+
+        function saveSystemSettings() {
+            const minDeposit = document.getElementById('minDeposit').value;
+            const minWithdraw = document.getElementById('minWithdraw').value;
+            
+            localStorage.setItem('minDeposit', minDeposit);
+            localStorage.setItem('minWithdraw', minWithdraw);
+            
+            alert('✅ تم حفظ إعدادات النظام بنجاح!');
+        }
+
+        function showDashboard() {
+            showSection('dashboard');
+        }
+        
+        function logout() {
+            if (confirm('هل تريد تسجيل الخروج من لوحة المدير؟')) {
+                localStorage.removeItem('currentUser');
+                window.location.href = "login.html";
+            }
+        }
+
+        function formatNumber(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        function getTransactionType(type) {
+            return type === 'deposit' ? 'إيداع' : 'سحب';
+        }
+
+        function getWithdrawalStatusClass(status) {
+            const classes = {
+                'pending': 'status-pending',
+                'approved': 'status-active',
+                'rejected': 'status-rejected'
+            };
+            return classes[status] || '';
+        }
+
+        function getWithdrawalStatusText(status) {
+            const texts = {
+                'pending': 'قيد الانتظار',
+                'approved': 'مقبول',
+                'rejected': 'مرفوض'
+            };
+            return texts[status] || status;
+        }
+
+        function getDepositStatusClass(status) {
+            const classes = {
+                'pending': 'status-pending',
+                'verified': 'status-completed',
+                'rejected': 'status-rejected'
+            };
+            return classes[status] || '';
+        }
+
+        function getDepositStatusText(status) {
+            const texts = {
+                'pending': 'قيد المراجعة',
+                'verified': 'تم التحقق',
+                'rejected': 'مرفوض'
+            };
+            return texts[status] || status;
+        }
+
+        function approveWithdrawal(id) {
+            if (confirm('هل تريد قبول طلب السحب هذا؟')) {
+                alert('✅ تم قبول طلب السحب بنجاح!');
+                loadWithdrawalsTable();
+            }
+        }
+
+        function rejectWithdrawal(id) {
+            if (confirm('هل تريد رفض طلب السحب هذا؟')) {
+                alert('✅ تم رفض طلب السحب!');
+                loadWithdrawalsTable();
+            }
+        }
+
+        function verifyDeposit(id) {
+            if (confirm('هل تريد تأكيد عملية الإيداع هذه؟')) {
+                alert('✅ تم تأكيد عملية الإيداع بنجاح!');
+                loadDepositsTable();
+            }
+        }
+
+        function rejectDeposit(id) {
+            if (confirm('هل تريد رفض عملية الإيداع هذه؟')) {
+                alert('✅ تم رفض عملية الإيداع!');
+                loadDepositsTable();
+            }
+        }
+
+        function editUser(id) {
+            alert('تعديل بيانات المستخدم - هذه الخاصية قيد التطوير');
+        }
+
+        function searchUsers() {
+            alert('بحث المستخدمين - هذه الخاصية قيد التطوير');
+        }
+
+        function filterWithdrawals() {
+            alert('تصفية طلبات السحب - هذه الخاصية قيد التطوير');
+        }
+
+        function filterDeposits() {
+            alert('تصفية طلبات الإيداع - هذه الخاصية قيد التطوير');
+        }
+
+        function filterTransactions() {
+            alert('تصفية المعاملات - هذه الخاصية قيد التطوير');
+        }
+
+        setInterval(updateStats, 10000);
+    </script>
+</body>
+</html>
